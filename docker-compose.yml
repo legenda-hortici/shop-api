@@ -1,0 +1,112 @@
+services:
+  auth-db:
+    image: postgres:15
+    environment:
+      POSTGRES_USER: ${AUTH_DB_USER}
+      POSTGRES_PASSWORD: ${AUTH_DB_PASSWORD}
+      POSTGRES_DB: ${AUTH_DB_NAME}
+    ports:
+      - "5433:5432"  # наружу (для подключения с хоста)
+    networks:
+      - shop-net
+
+  auth-service:
+    build: ./auth-service
+    volumes:
+      - ./auth-service:/app
+    working_dir: /app
+    environment:
+      DB_HOST: auth-db   # подключение по имени контейнера
+      DB_PORT: ${AUTH_DB_PORT}
+      DB_USER: ${AUTH_DB_USER}
+      DB_PASSWORD: ${AUTH_DB_PASSWORD}
+      DB_NAME: ${AUTH_DB_NAME}
+      AUTH_SERVICE_PORT: ${AUTH_SERVICE_PORT}
+      LOG_LEVEL: ${LOG_LEVEL}
+      READ_TIMEOUT: ${READ_TIMEOUT}
+      WRITE_TIMEOUT: ${WRITE_TIMEOUT}
+      IDLE_TIMEOUT: ${IDLE_TIMEOUT}
+      SERVER_NAME: ${SERVER_NAME}
+      TOKEN: ${TOKEN}
+      TOKEN_TTL: ${TOKEN_TTL}
+      JWT_SECRET: ${JWT_SECRET}
+    ports:
+      - "${AUTH_SERVICE_PORT}:${AUTH_SERVICE_PORT}"
+    depends_on:
+      - auth-db
+    networks:
+      - shop-net
+
+  catalog-db:
+    image: postgres:15
+    environment:
+      POSTGRES_USER: ${CATALOG_DB_USER}
+      POSTGRES_PASSWORD: ${CATALOG_DB_PASSWORD}
+      POSTGRES_DB: ${CATALOG_DB_NAME}
+    ports:
+      - "5434:5432" # наружу на другой порт
+    networks:
+      - shop-net
+
+  catalog-service:
+    build: ./catalog-service
+    volumes:
+      - ./catalog-service:/app
+    working_dir: /app
+    environment:
+      CATALOG_SERVICE_PORT: ${CATALOG_SERVICE_PORT}
+      CATALOG_READ_TIMEOUT: ${CATALOG_READ_TIMEOUT}
+      CATALOG_WRITE_TIMEOUT: ${CATALOG_WRITE_TIMEOUT}
+      CATALOG_IDLE_TIMEOUT: ${CATALOG_IDLE_TIMEOUT}
+      CATALOG_SERVER_NAME: ${CATALOG_SERVER_NAME}
+      CATALOG_TOKEN: ${CATALOG_TOKEN}
+      CATALOG_DB_HOST: catalog-db   # подключение по имени контейнера
+      CATALOG_DB_PORT: ${CATALOG_DB_PORT}
+      CATALOG_DB_USER: ${CATALOG_DB_USER}
+      CATALOG_DB_PASSWORD: ${CATALOG_DB_PASSWORD}
+      CATALOG_DB_NAME: ${CATALOG_DB_NAME}
+    ports:
+      - "${CATALOG_SERVICE_PORT}:${CATALOG_SERVICE_PORT}"
+    depends_on:
+      - catalog-db
+    networks:
+      - shop-net
+
+  orders-db:
+    image: postgres:15
+    environment:
+      POSTGRES_USER: ${ORDERS_DB_USER}
+      POSTGRES_PASSWORD: ${ORDERS_DB_PASSWORD}
+      POSTGRES_DB: ${ORDERS_DB_NAME}
+    ports:
+      - "5435:5432" # наружу на другой порт
+    networks:
+      - shop-net
+
+  orders-service:
+    build: ./orders-service
+    volumes:
+      - ./orders-service:/app
+    working_dir: /app
+    environment:
+      ORDERS_SERVICE_PORT: ${ORDERS_SERVICE_PORT}
+      ORDERS_READ_TIMEOUT: ${ORDERS_READ_TIMEOUT}
+      ORDERS_WRITE_TIMEOUT: ${ORDERS_WRITE_TIMEOUT}
+      ORDERS_IDLE_TIMEOUT: ${ORDERS_IDLE_TIMEOUT}
+      ORDERS_SERVER_NAME: ${ORDERS_SERVER_NAME}
+      ORDERS_TOKEN: ${ORDERS_TOKEN}
+      ORDERS_DB_HOST: orders-db   # подключение по имени контейнера
+      ORDERS_DB_PORT: ${ORDERS_DB_PORT}
+      ORDERS_DB_USER: ${ORDERS_DB_USER}
+      ORDERS_DB_PASSWORD: ${ORDERS_DB_PASSWORD}
+      ORDERS_DB_NAME: ${ORDERS_DB_NAME}
+    ports:
+      - "${ORDERS_SERVICE_PORT}:${ORDERS_SERVICE_PORT}"
+    depends_on:
+      - orders-db
+    networks:
+      - shop-net
+
+networks:
+  shop-net:
+    driver: bridge

@@ -1,0 +1,197 @@
+definitions:
+  dto.Error:
+    properties:
+      code:
+        type: string
+      desc:
+        type: string
+    type: object
+  dto.Response:
+    properties:
+      data: {}
+      error:
+        $ref: '#/definitions/dto.Error'
+      status:
+        type: string
+    type: object
+  service.CreateOrderRequest:
+    properties:
+      items:
+        items:
+          $ref: '#/definitions/service.OrderItemRequest'
+        minItems: 1
+        type: array
+    required:
+    - items
+    type: object
+  service.OrderItemRequest:
+    properties:
+      price:
+        minimum: 0
+        type: number
+      product_id:
+        type: integer
+      quantity:
+        type: integer
+    required:
+    - price
+    - product_id
+    - quantity
+    type: object
+info:
+  contact: {}
+paths:
+  /v1/orders:
+    post:
+      consumes:
+      - application/json
+      description: Create a new order (requires authorization)
+      parameters:
+      - description: Order info
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/service.CreateOrderRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.Response'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/dto.Response'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/dto.Response'
+      security:
+      - BearerAuth: []
+      summary: Create order
+      tags:
+      - orders
+  /v1/orders/{id}:
+    post:
+      consumes:
+      - application/json
+      description: Add a new item to an existing order (requires authorization)
+      parameters:
+      - description: Order ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: Order item info
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/service.OrderItemRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.Response'
+        "400":
+          description: Invalid request or bad order ID
+          schema:
+            $ref: '#/definitions/dto.Response'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/dto.Response'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/dto.Response'
+      security:
+      - BearerAuth: []
+      summary: Add item to order
+      tags:
+      - orders
+  /v1/orders/{orderId}:
+    delete:
+      consumes:
+      - application/json
+      description: Delete all items from an existing order (requires authorization)
+      parameters:
+      - description: Order ID
+        in: path
+        name: orderId
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Order cleared successfully
+          schema:
+            $ref: '#/definitions/dto.Response'
+        "400":
+          description: Invalid order ID
+          schema:
+            $ref: '#/definitions/dto.Response'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/dto.Response'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/dto.Response'
+      security:
+      - BearerAuth: []
+      summary: Clear an order
+      tags:
+      - orders
+  /v1/orders/{orderId}/items/{itemId}:
+    delete:
+      consumes:
+      - application/json
+      description: Remove an item from an existing order (requires authorization)
+      parameters:
+      - description: Order ID
+        in: path
+        name: orderId
+        required: true
+        type: integer
+      - description: Item ID
+        in: path
+        name: itemId
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.Response'
+        "400":
+          description: Invalid order ID or item ID
+          schema:
+            $ref: '#/definitions/dto.Response'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/dto.Response'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/dto.Response'
+      security:
+      - BearerAuth: []
+      summary: Delete item from order
+      tags:
+      - orders
+securityDefinitions:
+  BearerAuth:
+    in: header
+    name: Authorization
+    type: apiKey
+swagger: "2.0"
